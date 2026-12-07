@@ -1,4 +1,3 @@
-#include "../include/Positionnement.h"
 #include "../include/Grille.h"
 #include "../include/Voisinage.h"
 
