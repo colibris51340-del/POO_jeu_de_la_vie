@@ -1,0 +1,23 @@
+#include "../include/Cellule.h"
+#include "../include/EstVivante.h"
+#include "../include/EstMorte.h"
+
+Cellule::Cellule()
+    // Initialisation de l'état de la cellule à "morte" par défaut
+    : etat(std::make_unique<EstMorte>())
+{
+}
+
+bool Cellule::getEtat() const {
+    return etat->getEtat();
+}
+
+void Cellule::setEtat(bool nouvelEtat) {
+
+    if (nouvelEtat == 1) {
+        etat = std::make_unique<EstVivante>();
+    }
+    else {
+        etat = std::make_unique<EstMorte>();
+    }
+}
