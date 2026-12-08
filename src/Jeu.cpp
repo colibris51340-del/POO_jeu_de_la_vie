@@ -24,72 +24,41 @@ Jeu::Jeu(
 }
 
 
-// Avancement d'une génération
+
 void Jeu::avancer() {
+    if (estTermine()) return;
 
+    Grille grilleSuivante =
+        calculGeneration.calculerGenerationSuivante(grille, regles);
 
-    void Jeu::avancer() {
+    bool stable = true;
 
-        // Vérification des conditions d'arrêt
-        if (estTermine()) {
-            return;
-        }
+    for (int ligne = 0; ligne < grille.getNbLignes(); ++ligne) {
+        for (int colonne = 0; colonne < grille.getNbColonnes(); ++colonne) {
 
-        // Calcul de la génération suivante
-        Grille grilleSuivante =
-            calculGeneration.calculerGenerationSuivante(
-                grille,
-                regles
-            );
+            if (grille.getCellule(ligne, colonne) !=
+                grilleSuivante.getCellule(ligne, colonne)) {
 
-        // On suppose que la grille est stable
-        bool stable = true;
-
-        // Comparaison des deux grilles
-        for (int ligne = 0; ligne < grille.getNbLignes(); ligne++) {
-
-            for (int colonne = 0;
-                colonne < grille.getNbColonnes();
-                colonne++) {
-
-                if (grille.getCellule(ligne, colonne)
-                    != grilleSuivante.getCellule(ligne, colonne)) {
-
-                    stable = false;
-                    break;
-                }
-            }
-
-            if (!stable) {
+                stable = false;
                 break;
             }
         }
 
-        // Mise à jour de la stabilité
-        grilleStable = stable;
-
-        std::cout << "Generation " << nbGenerations + 1
-            << " : grille stable = "
-            << (grilleStable ? "oui" : "non")
-            << std::endl;
-
-        // Remplacement de la grille actuelle
-        grille = std::move(grilleSuivante);
-
-        // Incrémentation du nombre de générations
-        nbGenerations++;
+        if (!stable) break;
     }
-     
 
-    // Mise à jour de la stabilité
+    // On met à jour l'état de stabilité avant de l'afficher.
     grilleStable = stable;
 
-    // Remplacement de la grille actuelle
-    grille = std::move(grilleSuivante);
+    std::cout << "Generation " << nbGenerations + 1
+        << " : grille stable = "
+        << (grilleStable ? "oui" : "non")
+        << std::endl;
 
-    // Incrémentation du nombre de générations
+    grille = std::move(grilleSuivante);
     nbGenerations++;
 }
+
 
 
 // Vérification des conditions d'arrêt
