@@ -1,68 +1,121 @@
-﻿// Projet_POO.cpp : définit le point d'entrée de l'application.
+﻿#include "../include/Projet_POO.h"
+#include "../include/SFML.h"
+#include "../include/ReglesConway.h"
 
-#include "../include/Projet_POO.h"
+#include <iostream>
+#include <string>
+#include <stdexcept>
+#include <utility>
 
-using std::cout;
-using std::endl;
-using std::cin;
+int main() {
 
-int main(){
-	
-    //Import de la grille initiale
-    std::string cheminFichier;
-    cout << "Entrez le chemin du fichier de la grille initiale : ";
-    cin >> cheminFichier;
+    try {
 
-    //Demande du nombre de génération max
-    int nb_gen;
-    cout << "Entrez le nombre de génération voulu : ";
-    cin >> nb_gen;
+        // 1. Import de la grille initiale
+        std::string cheminFichier;
 
-	// Création de la grille initiale à partir du fichier
-    GrilleInitiale grilleInitiale;
-    Grille grille = grilleInitiale.chargerGrille(cheminFichier);
+        std::cout << "Entrez le chemin du fichier de la grille initiale : ";
+        std::getline(std::cin, cheminFichier);
 
 
-	// Création d'une instance de la classe Jeu
-    Jeu jeu(nb_gen, cheminFichier);
+        // 2. Demande du nombre maximal de générations
+        int nb_gen;
 
+        std::cout << "Entrez le nombre de generations voulu : ";
 
-
-
-
-
-
-    // Création d'une grille son affichage
-    Grille grille(5, 8);
-    AffichageGrille affichage(100.f);
-
-    // Création de la fenêtre SFML
-    sf::RenderWindow window( 
-		// Taille de la fenêtre (largeur, hauteur) et titre
-        sf::VideoMode({ 1000, 800 }), "Jeu de la Vie" );
-
-    // Maintien de la fenêtre ouverte jusqu'à ce que l'utilisateur la ferme
-    while (window.isOpen())
-    {
-        // Gestion des événements
-        while (const std::optional event = window.pollEvent())
-        {
-            // Fermeture de la fenêtre si l'utilisateur clique sur la croix
-            if (event->is<sf::Event::Closed>())
-            {
-                window.close();
-            }
+        if (!(std::cin >> nb_gen) || nb_gen < 0) {
+            throw std::invalid_argument(
+                "Nombre de generations invalide"
+            );
         }
-        // Effacement de la fenêtre et dessin de la grille
-        window.clear(sf::Color(40, 40, 40));
 
-        affichage.dessiner(window, grille);
 
-        // Affichage du contenu de la fenêtre
-        window.display();
+        // 3. Chargement de la grille initiale
+        GrilleInitiale grilleInitiale;
+
+        Grille grille = grilleInitiale.chargerGrille(cheminFichier);
+
+        // Conservation des dimensions initiales
+        int nbLignes = grille.getNbLignes();
+        int nbColonnes = grille.getNbColonnes();
+
+
+        // 4. Création des règles de Conway
+        ReglesConway regles;
+
+
+        // 5. Création du jeu
+        // std::move permet de transférer la grille
+        // car les cellules contiennent des unique_ptr
+
+        Jeu jeu(
+            std::move(grille),
+            regles,
+            nb_gen
+        );
+
+
+        // 6. Calcul des générations
+        while (!jeu.estTermine()) {
+
+            jeu.avancer();
+
+        }
+
+
+        // 7. Récupération de la grille finale
+        const Grille& nouvelleGrille = jeu.getGrille();
+
+
+        // 8. Vérification des dimensions
+        if (nouvelleGrille.getNbLignes() != nbLignes ||
+            nouvelleGrille.getNbColonnes() != nbColonnes) {
+
+            throw std::runtime_error(
+                "La grille finale n'a pas la meme taille que la grille initiale"
+            );
+        }
+
+
+        // 9. Enregistrement de la grille finale
+        EnregistrementGrille enregistrement;
+
+        bool success = enregistrement.enregistrerGrille(
+            nouvelleGrille,
+            cheminFichier
+        );
+
+        if (!success) {
+
+            throw std::runtime_error(
+                "Impossible d'enregistrer la grille"
+            );
+
+        }
+
+
+        // 10. Affichage de la grille avec SFML
+        Affichage affichage;
+
+        affichage.afficherGrille(nouvelleGrille);
+
+
+        // 11. Informations sur la simulation
+        std::cout << "Simulation terminee !" << std::endl;
+
+        std::cout << "Nombre de generations calculees : "
+            << jeu.getNbGenerations()
+            << std::endl;
 
     }
-	
+
+    catch (const std::exception& e) {
+
+        std::cerr << "Erreur : " << e.what() << std::endl;
+
+        return 1;
+
+    }
 
     return 0;
 }

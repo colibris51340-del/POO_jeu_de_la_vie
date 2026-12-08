@@ -14,3 +14,4 @@ bool ReglesConway::calculerEtat(
         return nbVoisinsVivants == 3;
     }
 }
+

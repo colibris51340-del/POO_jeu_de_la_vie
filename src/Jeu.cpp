@@ -3,70 +3,80 @@
 #include <utility>
 #include <stdexcept>
 
-// Initialisation du jeu avec sa grille, ses règles et sa limite
+// Constructeur
 Jeu::Jeu(
     Grille grilleInitiale,
     const Regles& regles,
     int maxGenerations
 )
-    // Transfert de la grille pour éviter de copier les cellules
-    : grille(std::move(grilleInitiale)), regles(regles)
+    : grille(std::move(grilleInitiale)),
+    regles(regles),
+    nbGenerations(0),
+    maxGenerations(maxGenerations),
+    grilleStable(false)
 {
     if (maxGenerations < 0) {
         throw std::invalid_argument(
             "Le nombre de generations doit etre positif ou nul"
         );
     }
-
-    this->maxGenerations = maxGenerations;
-
-    nbGenerations = 0;
-    grilleStable = false;
 }
+
 
 // Avancement d'une génération
 void Jeu::avancer() {
 
-    // Si le jeu est terminé, on quitte la méthode
+    // Vérification des conditions d'arrêt
     if (estTermine()) {
         return;
     }
 
-    // Calcul de la nouvelle grille à partir de la grille actuelle
-    Grille grilleSuivante = calculGeneration.calculerGenerationSuivante(
-        grille,
-        regles
-    );
+    // Calcul de la génération suivante
+    Grille grilleSuivante =
+        calculGeneration.calculerGenerationSuivante(
+            grille,
+            regles
+        );
 
-    // On suppose d'abord que les deux grilles sont identiques
-    grilleStable = true;
+    // On suppose que la grille est stable
+    bool stable = true;
 
-    // Comparaison des états des cellules dans les deux grilles
+    // Comparaison des deux grilles
     for (int ligne = 0; ligne < grille.getNbLignes(); ligne++) {
 
-        for (int colonne = 0; colonne < grille.getNbColonnes(); colonne++) {
+        for (int colonne = 0;
+            colonne < grille.getNbColonnes();
+            colonne++) {
 
             if (grille.getCellule(ligne, colonne)
                 != grilleSuivante.getCellule(ligne, colonne)) {
 
-                // Une cellule a changé, donc la grille évolue encore
-                grilleStable = false;
+                stable = false;
+                break;
             }
+        }
+
+        if (!stable) {
+            break;
         }
     }
 
-    // La génération suivante devient la grille actuelle
+    // Mise à jour de la stabilité
+    grilleStable = stable;
+
+    // Remplacement de la grille actuelle
     grille = std::move(grilleSuivante);
 
-    // Une génération supplémentaire a été calculée
+    // Incrémentation du nombre de générations
     nbGenerations++;
 }
+
 
 // Vérification des conditions d'arrêt
 bool Jeu::estTermine() const {
 
-    // Arrêt si la grille ne change plus
-    if (grilleStable == true) {
+    // Arrêt si la grille est stable
+    if (grilleStable) {
         return true;
     }
 
@@ -78,12 +88,14 @@ bool Jeu::estTermine() const {
     return false;
 }
 
-// Accès à la grille actuelle sans la copier
+
+// Retourne la grille actuelle
 const Grille& Jeu::getGrille() const {
     return grille;
 }
 
-// Nombre de générations déjà calculées
+
+// Retourne le nombre de générations calculées
 int Jeu::getNbGenerations() const {
     return nbGenerations;
 }

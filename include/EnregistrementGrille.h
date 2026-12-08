@@ -1,12 +1,14 @@
+
 #pragma once
 
-#include <vector>
 #include <string>
-#include <iostream>
-#include <fstream>
 
-#include "Grille.h"
+class Grille;
 
-
-// Enregistrement d'une génération
-bool enregistrerGrille(const std::string& chemin, const Grille& grille);
+class EnregistrementGrille {
+    public:
+        bool enregistrerGrille(
+            const Grille& grille,
+            const std::string& chemin
+        ) const;
+};

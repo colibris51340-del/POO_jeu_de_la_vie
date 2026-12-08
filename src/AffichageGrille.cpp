@@ -32,18 +32,4 @@ void AffichageGrille::dessiner(sf::RenderWindow& fenetre, const Grille& grille)
             fenetre.draw(rectangle);
         }
     }
-
-
-    /*// Création de la fenêtre SFML
-    sf::RenderWindow window(
-        sf::VideoMode({ 1000, 800 }),
-        "Jeu de la Vie"
-
-    // Effacement de la fenêtre et dessin de la grille
-    window.clear(sf::Color(40, 40, 40));
-
-    affichage.dessiner(window, grille);
-
-    // Affichage du contenu de la fenêtre
-    window.display();*/
 }

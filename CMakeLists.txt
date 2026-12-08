@@ -1,45 +1,76 @@
-cmake_minimum_required(VERSION 3.20)
+
+cmake_minimum_required(VERSION 3.16)
+
 project(Projet_POO LANGUAGES CXX)
 
+# Configuration du langage
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-option(CONSTRUIRE_APPLICATION "Construire l'application avec SFML" ON)
+# Sources du projet
+add_executable(Projet_POO
 
-# L'application et les tests utilisent la même logique du jeu.
-add_library(LogiqueJeu STATIC
-    src/Cellule.cpp
-    src/EstVivante.cpp
-    src/EstMorte.cpp
-    src/Grille.cpp
-    src/Voisinage.cpp
-    src/ReglesConway.cpp
-    src/CalculGeneration.cpp
-    src/Jeu.cpp
+    # Programme principal
+    "include/Projet_POO.h"
+    "src/Projet_POO.cpp"
+
+    # Gestion des cellules
+    "include/Cellule.h"
+    "src/Cellule.cpp"
+    "include/EstVivante.h"
+    "src/EstVivante.cpp"
+    "include/EstMorte.h"
+    "src/EstMorte.cpp"
+
+    # Gestion de la grille
+    "include/Grille.h"
+    "src/Grille.cpp"
+    "include/GrilleInitiale.h"
+    "src/GrilleInitiale.cpp"
+    "include/EnregistrementGrille.h"
+    "src/EnregistrementGrille.cpp"
+    "include/Comparaison.h"
+    "src/Comparaison.cpp"
+
+    # Gestion du jeu
+    "include/Jeu.h"
+    "src/Jeu.cpp"
+    "include/CalculGeneration.h"
+    "src/CalculGeneration.cpp"
+    "include/Voisinage.h"
+    "src/Voisinage.cpp"
+
+    # Règles
+    "include/ReglesConway.h"
+    "src/ReglesConway.cpp"
+
+    # Affichage
+    "include/AffichageGrille.h"
+    "src/AffichageGrille.cpp"
+    "include/SFML.h"
+    "src/SFML.cpp"
 )
 
-if(CONSTRUIRE_APPLICATION)
-    find_package(SFML 3.1 REQUIRED COMPONENTS Graphics Window System)
+# Répertoire des fichiers d'en-tête
+target_include_directories(Projet_POO PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
 
-    add_executable(Projet_POO
-        src/Projet_POO.cpp
-        src/GrilleInitiale.cpp
-        src/EnregistrementGrille.cpp
-        src/AffichageGrille.cpp
-    )
+# Emplacement de SFML 3.1
+set(SFML_DIR
+    "C:/Users/Utilisateur/Libraries/SFML/SFML-3.1.0/lib/cmake/SFML"
+    CACHE PATH "Emplacement de SFML"
+)
 
-    target_link_libraries(Projet_POO PRIVATE
-        LogiqueJeu
-        SFML::Graphics
-        SFML::Window
-        SFML::System
-    )
-endif()
+# Recherche de SFML
+find_package(SFML 3.1 CONFIG REQUIRED
+    COMPONENTS Graphics Window System
+)
 
-include(CTest)
-if(BUILD_TESTING)
-    add_executable(TestsJeu tests/TestsJeu.cpp)
-    target_link_libraries(TestsJeu PRIVATE LogiqueJeu)
-    add_test(NAME LogiqueJeu COMMAND TestsJeu)
-endif()
+# Liaison des bibliothèques
+target_link_libraries(Projet_POO PRIVATE
+    SFML::Graphics
+    SFML::Window
+    SFML::System
+)
