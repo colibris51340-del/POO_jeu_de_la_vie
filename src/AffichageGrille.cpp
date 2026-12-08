@@ -1,43 +1,61 @@
+
 #include "../include/AffichageGrille.h"
 
-#include <algorithm>
-
-void AffichageGrille::dessiner(sf::RenderWindow& fenetre, const Grille& grille) const
+AffichageGrille::AffichageGrille(float taille)
+    : tailleCase(taille)
 {
-    const int nbLignes = grille.getNbLignes();
-    const int nbColonnes = grille.getNbColonnes();
+}
 
-    if (nbLignes <= 0 || nbColonnes <= 0) {
-        return;
-    }
+void AffichageGrille::dessiner(
+    sf::RenderWindow& fenetre,
+    const Grille& grille
+)
+{
+    sf::RectangleShape rectangle;
 
-    // La taille des cases dépend de la vue pour que toute la grille soit visible.
-    const sf::Vector2f tailleVue = fenetre.getView().getSize();
-    const float tailleCase = std::min(tailleVue.x / nbColonnes, tailleVue.y / nbLignes);
-    const float debutX = (tailleVue.x - nbColonnes * tailleCase) / 2.f;
-    const float debutY = (tailleVue.y - nbLignes * tailleCase) / 2.f;
+    // Dimensions de chaque case
+    rectangle.setSize(
+        sf::Vector2f(tailleCase, tailleCase)
+    );
 
-    sf::RectangleShape rectangle({tailleCase, tailleCase});
+    // Contour des cases
     rectangle.setOutlineColor(sf::Color::Black);
-    rectangle.setOutlineThickness(-std::min(1.f, tailleCase / 10.f));
+    rectangle.setOutlineThickness(1.f);
 
-    for (int ligne = 0; ligne < nbLignes; ligne++)
+    // Parcours de toutes les lignes
+    for (int ligne = 0; ligne < grille.getNbLignes(); ligne++)
     {
-        for (int colonne = 0; colonne < nbColonnes; colonne++)
+        // Parcours de toutes les colonnes
+        for (int colonne = 0;
+            colonne < grille.getNbColonnes();
+            colonne++)
         {
-            rectangle.setPosition({
-                debutX + colonne * tailleCase,
-                debutY + ligne * tailleCase
-            });
+            // Récupération de l'état de la cellule
+            bool vivante = grille.getCellule(ligne, colonne);
 
-            // Les cellules vivantes sont claires, les cellules mortes sont grises.
-            if (grille.getCellule(ligne, colonne)) {
-                rectangle.setFillColor(sf::Color::White);
+            // Choix de la couleur selon l'état
+            if (vivante)
+            {
+                rectangle.setFillColor(
+                    sf::Color(60, 190, 110)
+                );
             }
-            else {
-                rectangle.setFillColor(sf::Color(70, 70, 70));
+            else
+            {
+                rectangle.setFillColor(
+                    sf::Color::White
+                );
             }
 
+            // Positionnement du rectangle
+            rectangle.setPosition(
+                sf::Vector2f(
+                    colonne * tailleCase,
+                    ligne * tailleCase
+                )
+            );
+
+            // Dessin dans la fenêtre SFML
             fenetre.draw(rectangle);
         }
     }

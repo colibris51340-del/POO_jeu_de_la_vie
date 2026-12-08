@@ -1,78 +1,62 @@
+
 #include "../include/SFML.h"
-#include "../include/AffichageGrille.h"
-#include "../include/Jeu.h"
 
-#include <SFML/System/Clock.hpp>
+#include <SFML/Graphics.hpp>
+#include <optional>
+#include <iostream>
 
-#include <algorithm>
-#include <limits>
-#include <string>
+void Affichage::afficherJeu(Jeu& jeu) const
+{
+    const float tailleCase = 20.f;
 
-namespace {
+    // Dimensions de la fenêtre
+    sf::RenderWindow fenetre(
+        sf::VideoMode({ 1000, 800 }),
+        "Jeu de la Vie"
+    );
 
-std::string titreFenetre(int delaiMs) {
-    return "Jeu de la Vie - " + std::to_string(delaiMs) + " ms - Haut/Bas : vitesse";
-}
+    fenetre.setFramerateLimit(60);
 
-}
+    AffichageGrille affichageGrille(tailleCase);
 
-void Affichage::afficherPartie(Jeu& jeu, int delaiMs) const {
-    AffichageGrille affichage;
-
-    // Ouverture de la fenêtre sur la grille de départ
-    sf::RenderWindow window(sf::VideoMode({1000, 800}), titreFenetre(delaiMs));
-    window.setFramerateLimit(60);
     sf::Clock horloge;
 
-    while (window.isOpen())
+    // Temps entre deux générations
+    const float intervalleGeneration = 0.3f;
+
+    while (fenetre.isOpen())
     {
-        while (const auto event = window.pollEvent())
+        // Gestion des événements
+        while (const std::optional event = fenetre.pollEvent())
         {
-            if (event->is<sf::Event::Closed>()) {
-                window.close();
-                break;
-            }
-            else if (const auto* taille = event->getIf<sf::Event::Resized>()) {
-                // On adapte la vue à la nouvelle taille de la fenêtre.
-                if (taille->size.x > 0 && taille->size.y > 0) {
-                    window.setView(sf::View(sf::FloatRect(
-                        {0.f, 0.f},
-                        {static_cast<float>(taille->size.x), static_cast<float>(taille->size.y)}
-                    )));
-                }
-            }
-            else if (const auto* touche = event->getIf<sf::Event::KeyPressed>()) {
-                // Haut accélère la simulation. Bas la ralentit.
-                if (touche->code == sf::Keyboard::Key::Up) {
-                    delaiMs = std::max(1, delaiMs - 50);
-                    window.setTitle(titreFenetre(delaiMs));
-                }
-                else if (touche->code == sf::Keyboard::Key::Down
-                    && delaiMs <= std::numeric_limits<int>::max() - 50) {
-                    delaiMs += 50;
-                    window.setTitle(titreFenetre(delaiMs));
-                }
+            if (event->is<sf::Event::Closed>())
+            {
+                fenetre.close();
             }
         }
 
-        if (!window.isOpen()) {
-            break;
+        // Calcul d'une nouvelle génération
+        if (!jeu.estTermine() &&
+            horloge.getElapsedTime().asSeconds()
+            >= intervalleGeneration)
+        {
+            jeu.avancer();
+
+            std::cout << "Generation affichee : "
+                << jeu.getNbGenerations()
+                << std::endl;
+
+            horloge.restart();
         }
 
-        // On affiche la grille actuelle avant de passer à la suivante.
-        window.clear(sf::Color(40, 40, 40));
-        affichage.dessiner(window, jeu.getGrille());
-        window.display();
+        // Affichage de la grille actuelle
+        fenetre.clear(sf::Color::Black);
 
-        if (horloge.getElapsedTime() >= sf::milliseconds(delaiMs)) {
-            if (jeu.estTermine()) {
-                // La dernière génération a eu le temps d'être affichée.
-                window.close();
-            }
-            else {
-                jeu.avancer();
-                horloge.restart();
-            }
-        }
+        affichageGrille.dessiner(
+            fenetre,
+            jeu.getGrille()
+        );
+
+        fenetre.display();
     }
 }

@@ -2,6 +2,7 @@
 
 #include <utility>
 #include <stdexcept>
+#include <iostream>
 
 // Constructeur
 Jeu::Jeu(
@@ -26,40 +27,59 @@ Jeu::Jeu(
 // Avancement d'une génération
 void Jeu::avancer() {
 
-    // Vérification des conditions d'arrêt
-    if (estTermine()) {
-        return;
-    }
 
-    // Calcul de la génération suivante
-    Grille grilleSuivante =
-        calculGeneration.calculerGenerationSuivante(
-            grille,
-            regles
-        );
+    void Jeu::avancer() {
 
-    // On suppose que la grille est stable
-    bool stable = true;
+        // Vérification des conditions d'arrêt
+        if (estTermine()) {
+            return;
+        }
 
-    // Comparaison des deux grilles
-    for (int ligne = 0; ligne < grille.getNbLignes(); ligne++) {
+        // Calcul de la génération suivante
+        Grille grilleSuivante =
+            calculGeneration.calculerGenerationSuivante(
+                grille,
+                regles
+            );
 
-        for (int colonne = 0;
-            colonne < grille.getNbColonnes();
-            colonne++) {
+        // On suppose que la grille est stable
+        bool stable = true;
 
-            if (grille.getCellule(ligne, colonne)
-                != grilleSuivante.getCellule(ligne, colonne)) {
+        // Comparaison des deux grilles
+        for (int ligne = 0; ligne < grille.getNbLignes(); ligne++) {
 
-                stable = false;
+            for (int colonne = 0;
+                colonne < grille.getNbColonnes();
+                colonne++) {
+
+                if (grille.getCellule(ligne, colonne)
+                    != grilleSuivante.getCellule(ligne, colonne)) {
+
+                    stable = false;
+                    break;
+                }
+            }
+
+            if (!stable) {
                 break;
             }
         }
 
-        if (!stable) {
-            break;
-        }
+        // Mise à jour de la stabilité
+        grilleStable = stable;
+
+        std::cout << "Generation " << nbGenerations + 1
+            << " : grille stable = "
+            << (grilleStable ? "oui" : "non")
+            << std::endl;
+
+        // Remplacement de la grille actuelle
+        grille = std::move(grilleSuivante);
+
+        // Incrémentation du nombre de générations
+        nbGenerations++;
     }
+     
 
     // Mise à jour de la stabilité
     grilleStable = stable;
