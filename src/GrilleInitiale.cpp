@@ -1,59 +1,77 @@
-
 #include "../include/GrilleInitiale.h"
 
+#include <cstddef>
 #include <fstream>
-#include <string>
+#include <sstream>
 #include <stdexcept>
+#include <string>
 
 Grille GrilleInitiale::chargerGrille(const std::string& chemin)
 {
     // Ouverture du fichier
     std::ifstream fichier(chemin);
 
-    int y, x;
-
-    // Vérification de l'ouverture et lecture des dimensions
-    if (!fichier.is_open() || !(fichier >> y >> x) || y <= 0 || x <= 0)
-    {
-        throw std::runtime_error("Impossible de charger la grille");
+    if (!fichier.is_open()) {
+        throw std::runtime_error("Impossible d'ouvrir le fichier : " + chemin);
     }
 
-    // Création de la grille
-    Grille grille(y, x);
-
-    // Lecture du reste de la ligne contenant les dimensions
+    // Les deux dimensions doivent être seules sur la première ligne.
     std::string ligne;
-    std::getline(fichier, ligne);
+    if (!std::getline(fichier, ligne)) {
+        throw std::runtime_error("Le fichier de grille est vide");
+    }
 
-    // Lecture des lignes de la grille
-    for (int i = 0; i < y; i++)
-    {
-        // Vérification de la lecture et du nombre de colonnes
-        if (!std::getline(fichier, ligne) || ligne.size() != x)
-        {
-            throw std::runtime_error("Format de grille invalide");
+    std::istringstream entete(ligne);
+    int nbLignes, nbColonnes;
+    std::string reste;
+
+    if (!(entete >> nbLignes >> nbColonnes)
+        || nbLignes <= 0 || nbColonnes <= 0 || (entete >> reste)) {
+        throw std::runtime_error("Dimensions de la grille invalides");
+    }
+
+    Grille grille(nbLignes, nbColonnes);
+    const auto largeur = static_cast<std::size_t>(nbColonnes);
+
+    for (int i = 0; i < nbLignes; i++) {
+        if (!std::getline(fichier, ligne)) {
+            throw std::runtime_error("Il manque des lignes dans la grille");
         }
 
-        for (int j = 0; j < x; j++)
-        {
-            // Vérification de la cellule
-            if (ligne[j] != '0' && ligne[j] != '1')
-            {
-                throw std::runtime_error("Cellule invalide");
-            }
+        // On accepte le format du sujet (0 1 0) et les anciennes lignes (010).
+        std::istringstream lectureLigne(ligne);
+        std::string etats;
+        lectureLigne >> etats;
 
-            // Conversion du caractère en bool
-            grille.setCellule(i, j, ligne[j] == '1');
+        if (etats.size() == 1 && nbColonnes > 1) {
+            for (int j = 1; j < nbColonnes; j++) {
+                std::string etat;
+                if (!(lectureLigne >> etat) || etat.size() != 1) {
+                    throw std::runtime_error("Format de grille invalide");
+                }
+                etats += etat;
+            }
+        }
+
+        if (etats.size() != largeur || (lectureLigne >> reste)) {
+            throw std::runtime_error("Nombre de colonnes invalide");
+        }
+
+        for (int j = 0; j < nbColonnes; j++) {
+            if (etats[j] != '0' && etats[j] != '1') {
+                throw std::runtime_error("Une cellule doit valoir 0 ou 1");
+            }
+            grille.setCellule(i, j, etats[j] == '1');
         }
     }
 
-    // Vérification qu'il ne reste pas de données après la grille
-    while (std::getline(fichier, ligne))
-    {
-        if (!ligne.empty())
-        {
-            throw std::runtime_error("Le fichier contient des lignes supplementaires");
-        }
+    // Des lignes vides à la fin sont acceptées.
+    if (fichier >> reste) {
+        throw std::runtime_error("Le fichier contient des cellules supplementaires");
+    }
+
+    if (fichier.bad()) {
+        throw std::runtime_error("Erreur pendant la lecture de la grille");
     }
 
     return grille;

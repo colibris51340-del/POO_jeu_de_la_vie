@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Projet_POO.h"
+class Jeu;
 
 class Affichage {
 public:
-    void afficherGrille(const Grille& grille) const;
+    void afficherPartie(Jeu& jeu, int delaiMs) const;
 };
