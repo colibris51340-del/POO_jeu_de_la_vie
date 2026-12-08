@@ -1,11 +1,10 @@
 #pragma once
 
-#include <string>
-#include <vector>
+#include <filesystem>
 
 #include "Grille.h"
 
 class GrilleInitiale {
 public:
-	Grille chargerGrille(const std::string& chemin);
+	Grille chargerGrille(const std::filesystem::path& chemin);
 };

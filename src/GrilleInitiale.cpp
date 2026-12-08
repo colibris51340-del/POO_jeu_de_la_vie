@@ -6,13 +6,13 @@
 #include <stdexcept>
 #include <string>
 
-Grille GrilleInitiale::chargerGrille(const std::string& chemin)
+Grille GrilleInitiale::chargerGrille(const std::filesystem::path& chemin)
 {
     // Ouverture du fichier
     std::ifstream fichier(chemin);
 
     if (!fichier.is_open()) {
-        throw std::runtime_error("Impossible d'ouvrir le fichier : " + chemin);
+        throw std::runtime_error("Impossible d'ouvrir le fichier : " + chemin.string());
     }
 
     // Les deux dimensions doivent être seules sur la première ligne.
