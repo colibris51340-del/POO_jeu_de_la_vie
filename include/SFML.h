@@ -1,7 +1,6 @@
-
 #pragma once
 
-#include "Projet_POO.h"
+class Jeu;
 
 class Affichage {
 public:

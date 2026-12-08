@@ -12,8 +12,11 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_executable(Projet_POO
 
     # Programme principal
-    "include/Projet_POO.h"
-    "src/Projet_POO.cpp"
+    "src/main.cpp"
+
+    # Gestion du lancement
+    "include/Lancement.h"
+    "src/Lancement.cpp"
 
     # Gestion des cellules
     "include/Cellule.h"
@@ -74,3 +77,34 @@ target_link_libraries(Projet_POO PRIVATE
     SFML::Window
     SFML::System
 )
+
+# Activation des tests
+include(CTest)
+
+if(BUILD_TESTING)
+
+    # Exécutable dédié aux tests unitaires
+    add_executable(TestsJeu
+        tests/TestsJeu.cpp
+
+        src/Cellule.cpp
+        src/EstVivante.cpp
+        src/EstMorte.cpp
+        src/Grille.cpp
+        src/CalculGeneration.cpp
+        src/Voisinage.cpp
+        src/Jeu.cpp
+        src/ReglesConway.cpp
+    )
+
+    target_include_directories(TestsJeu PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+
+    # Enregistrement du test auprès de CTest
+    add_test(
+        NAME TestsJeu
+        COMMAND TestsJeu
+    )
+
+endif()

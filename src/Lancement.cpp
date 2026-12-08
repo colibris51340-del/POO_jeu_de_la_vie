@@ -1,13 +1,18 @@
-﻿#include "../include/Projet_POO.h"
-#include "../include/SFML.h"
+﻿#include "../include/Lancement.h"
+
+#include "../include/GrilleInitiale.h"
+#include "../include/Grille.h"
+#include "../include/Jeu.h"
 #include "../include/ReglesConway.h"
+#include "../include/EnregistrementGrille.h"
+#include "../include/SFML.h"
 
 #include <iostream>
 #include <string>
 #include <stdexcept>
 #include <utility>
 
-int main() {
+void Lancement::executer() {
 
     // 1. Import de la grille initiale
     std::string cheminFichier;
@@ -114,6 +119,4 @@ int main() {
         std::cout << "Nombre de generations calculees : "
             << jeu.getNbGenerations()
             << std::endl;
-
-    return 0;
 }

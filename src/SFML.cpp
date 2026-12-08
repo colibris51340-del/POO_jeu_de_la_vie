@@ -1,7 +1,7 @@
-
 #include "../include/SFML.h"
+#include "../include/Jeu.h"
+#include "../include/AffichageGrille.h"
 
-#include <SFML/Graphics.hpp>
 #include <optional>
 #include <iostream>
 
