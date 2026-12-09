@@ -7,6 +7,7 @@
 
 void Affichage::afficherJeu(Jeu& jeu) const
 {
+	// Taille de chaque case de la grille
     const float tailleCase = 20.f;
 
     // Dimensions de la fenêtre
@@ -36,10 +37,12 @@ void Affichage::afficherJeu(Jeu& jeu) const
         }
 
         // Calcul d'une nouvelle génération
+		// Intervalle de temps entre deux générations
         if (!jeu.estTermine() &&
             horloge.getElapsedTime().asSeconds()
             >= intervalleGeneration)
         {
+			// Calcul d'une nouvelle génération
             jeu.avancer();
 
             std::cout << "Generation affichee : "

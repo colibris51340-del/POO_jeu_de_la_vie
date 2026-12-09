@@ -4,12 +4,14 @@
 #include <stdexcept>
 #include <iostream>
 
-// Constructeur
+// Constructeur de la classe Jeu
 Jeu::Jeu(
     Grille grilleInitiale,
     const Regles& regles,
     int maxGenerations
 )
+
+    // Initialisation des membres de la classe Jeu
     : grille(std::move(grilleInitiale)),
     regles(regles),
     nbGenerations(0),
@@ -24,15 +26,17 @@ Jeu::Jeu(
 }
 
 
-
+// Méthode pour avancer d'une génération
 void Jeu::avancer() {
     if (estTermine()) return;
 
+	// Calcul de la génération suivante
     Grille grilleSuivante =
         calculGeneration.calculerGenerationSuivante(grille, regles);
 
     bool stable = true;
 
+	// Vérification si la grille est stable (aucun changement)
     for (int ligne = 0; ligne < grille.getNbLignes(); ++ligne) {
         for (int colonne = 0; colonne < grille.getNbColonnes(); ++colonne) {
 

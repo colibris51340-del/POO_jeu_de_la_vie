@@ -123,6 +123,7 @@ void testerCoins() {
     );
 }
 
+// Le main exécute tous les tests et affiche le résultat.
 int main() {
     const char* testEnCours = "clignotant";
 
@@ -140,6 +141,6 @@ int main() {
         return 1;
     }
 
-    std::cout << "Les 4 tests sont passes.\n";
+    std::cout << "Les 4 tests sont passés.\n";
     return 0;
 }

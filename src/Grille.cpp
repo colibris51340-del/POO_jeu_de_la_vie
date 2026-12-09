@@ -27,7 +27,7 @@ int Grille::getNbColonnes() const {
     return nbColonnes;
 }
 
-
+// Accesseurs pour une cellule
 bool Grille::getCellule(int x, int y) const {
     return cellules[x][y].getEtat();
 }

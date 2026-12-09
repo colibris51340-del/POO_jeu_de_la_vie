@@ -12,6 +12,8 @@ bool Cellule::getEtat() const {
     return etat->getEtat();
 }
 
+// Méthode pour changer l'état de la cellule
+// make_unique : fonction utilitaire pour créer un unique_ptr
 void Cellule::setEtat(bool nouvelEtat) {
 
     if (nouvelEtat == 1) {
