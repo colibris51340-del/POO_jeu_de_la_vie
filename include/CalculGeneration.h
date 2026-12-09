@@ -6,11 +6,12 @@
 
 class CalculGeneration {
 private:
+    // sert à compter les voisines vivantes autour d'une cellule
     Positionnement voisinage;
 
 public:
-    // Reçoit la grille actuelle et les règles à utiliser
-    // Renvoie une nouvelle grille contenant la génération suivante
+    // je reçois la grille du tour actuel et les règles à appliquer
+    // je renvoie une autre grille avec les états du tour suivant
     Grille calculerGenerationSuivante(
         const Grille& grilleActuelle,
         const Regles& regles

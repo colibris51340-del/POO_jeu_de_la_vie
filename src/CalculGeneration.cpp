@@ -1,44 +1,44 @@
 #include "../include/CalculGeneration.h"
 
-// Calcul de la génération suivante
+// je calcule une génération entière à partir de la grille actuelle
 Grille CalculGeneration::calculerGenerationSuivante(
     const Grille& grilleActuelle,
     const Regles& regles
 ) const {
 
-    // Récupération des dimensions de la grille actuelle
+    // je récupère le nb de lignes et de colonnes
     int nbLignes = grilleActuelle.getNbLignes();
     int nbColonnes = grilleActuelle.getNbColonnes();
 
-    // Création d'une nouvelle grille de mêmes dimensions
+    // je garde une autre grille pr ne pas mélanger les deux générations
     Grille grilleSuivante(nbLignes, nbColonnes);
 
-    // Parcours de toutes les lignes
+    // je parcours les lignes de la grille
     for (int ligne = 0; ligne < nbLignes; ligne++) {
 
-        // Parcours de toutes les colonnes
+        // je parcours les colonnes de la ligne
         for (int colonne = 0; colonne < nbColonnes; colonne++) {
 
-            // Récupération de l'état actuel de la cellule
+            // je lis si la cellule est vivante avant le changement
             bool etatActuel = grilleActuelle.getCellule(
                 ligne,
                 colonne
             );
 
-            // Comptage des voisins vivants dans la grille actuelle
+            // je compte les voisines vivantes dans la grille actuelle
             int nbVoisinsVivants = voisinage.compterVoisinsVivants(
                 grilleActuelle,
                 ligne,
                 colonne
             );
 
-            // Les règles déterminent le prochain état de la cellule
+            // la règle donne l'état de la cellule au prochain tour
             bool prochainEtat = regles.calculerEtat(
                 etatActuel,
                 nbVoisinsVivants
             );
 
-            // Enregistrement du résultat dans la nouvelle grille
+            // j'écris le résultat dans la grille suivante
             grilleSuivante.setCellule(
                 ligne,
                 colonne,
@@ -47,6 +47,6 @@ Grille CalculGeneration::calculerGenerationSuivante(
         }
     }
 
-    // Une fois tous les états calculés, on renvoie la nouvelle grille
+    // je renvoie la grille quand tt est calculé
     return grilleSuivante;
 }

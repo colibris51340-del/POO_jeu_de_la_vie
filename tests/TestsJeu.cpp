@@ -9,16 +9,19 @@
 #include <string_view>
 #include <utility>
 
-// Je remplis la grille avec les 0 et les 1 de chaque ligne.
+// je crée une grille à partir de lignes de 0 et de 1
 Grille creerGrille(std::initializer_list<std::string_view> lignes) {
+    // le nb de lignes vient de la liste et le nb de colonnes de la première ligne
     Grille grille(
         static_cast<int>(lignes.size()),
         static_cast<int>(lignes.begin()->size())
     );
 
+    // ligne garde la position de la ligne qu'on est en train de remplir
     int ligne = 0;
     for (std::string_view etats : lignes) {
         for (int colonne = 0; colonne < grille.getNbColonnes(); colonne++) {
+            // le 1 représente une cellule vivante
             grille.setCellule(ligne, colonne, etats[colonne] == '1');
         }
         ligne++;
@@ -27,14 +30,14 @@ Grille creerGrille(std::initializer_list<std::string_view> lignes) {
     return grille;
 }
 
-// Même en Release, une vérification qui échoue arrête le test.
+// si une vérification rate je signale l'erreur même avec une compilation optimisée
 void verifier(bool condition, const char* message) {
     if (!condition) {
         throw std::runtime_error(message);
     }
 }
 
-// Je compare les dimensions puis l'état de chaque cellule.
+// je compare la taille puis l'état de chaque cellule
 void verifierGrille(const Grille& grille, const Grille& attendue) {
     verifier(
         grille.getNbLignes() == attendue.getNbLignes()
@@ -46,6 +49,7 @@ void verifierGrille(const Grille& grille, const Grille& attendue) {
         for (int colonne = 0; colonne < attendue.getNbColonnes(); colonne++) {
             if (grille.getCellule(ligne, colonne)
                 != attendue.getCellule(ligne, colonne)) {
+                // j'ajoute 1 aux indices pr afficher les positions en partant de 1
                 throw std::runtime_error(
                     "Etat incorrect a la ligne " + std::to_string(ligne + 1)
                     + ", colonne " + std::to_string(colonne + 1)
@@ -55,24 +59,26 @@ void verifierGrille(const Grille& grille, const Grille& attendue) {
     }
 }
 
-// Je peux donner une grille attendue et le nombre de générations à vérifier.
+// je donne la grille de départ celle attendue et le nb de tours
 void verifierGrilleApresGenerations(
     Grille grilleInitiale,
     const Grille& grilleAttendue,
     int nbGenerations
 ) {
     ReglesConway regles;
+    // je fixe la limite au nb de tours demandé par le test
     Jeu jeu(std::move(grilleInitiale), regles, nbGenerations);
 
     for (int generation = 0; generation < nbGenerations; generation++) {
         jeu.avancer();
     }
 
+    // je compare le résultat du jeu avec la grille attendue
     verifierGrille(jeu.getGrille(), grilleAttendue);
 }
 
 void testerClignotant() {
-    // Le clignotant passe à la verticale puis revient à l'horizontale.
+    // le clignotant passe à la verticale puis revient à l'horizontale
     verifierGrilleApresGenerations(
         creerGrille({"000", "111", "000"}),
         creerGrille({"010", "010", "010"}),
@@ -87,7 +93,7 @@ void testerClignotant() {
 }
 
 void testerBlocStable() {
-    // Le bloc ne change pas. Le jeu doit donc s'arrêter avant la limite.
+    // le bloc reste pareil donc le jeu doit s'arrêter avant la limite
     ReglesConway regles;
     Jeu jeu(creerGrille({"0000", "0110", "0110", "0000"}), regles, 10);
 
@@ -99,7 +105,7 @@ void testerBlocStable() {
 }
 
 void testerLimiteGenerations() {
-    // Le motif évolue encore, mais la limite est fixée à une génération.
+    // le motif peut encore changer mais on fixe la limite à un seul tour
     ReglesConway regles;
     Jeu jeu(creerGrille({"000", "111", "000"}), regles, 1);
 
@@ -108,14 +114,14 @@ void testerLimiteGenerations() {
     verifierGrille(jeu.getGrille(), creerGrille({"010", "010", "010"}));
     verifier(jeu.estTermine(), "La limite d'une generation devrait etre atteinte");
 
-    // Un appel de plus ne doit plus changer la grille ni le compteur.
+    // un appel en plus doit garder la même grille et le même compteur
     jeu.avancer();
     verifierGrille(jeu.getGrille(), creerGrille({"010", "010", "010"}));
     verifier(jeu.getNbGenerations() == 1, "Le compteur a avance apres l'arret");
 }
 
 void testerCoins() {
-    // Dans une grille pleine, seuls les quatre coins ont trois voisins.
+    // sur cette grille pleine de 3 par 3 seuls les coins ont 3 voisines
     verifierGrilleApresGenerations(
         creerGrille({"111", "111", "111"}),
         creerGrille({"101", "000", "101"}),
@@ -125,6 +131,7 @@ void testerCoins() {
 
 // Le main exécute tous les tests et affiche le résultat.
 int main() {
+    // je garde le nom du test pr indiquer lequel a raté
     const char* testEnCours = "clignotant";
 
     try {
@@ -138,6 +145,7 @@ int main() {
     }
     catch (const std::exception& erreur) {
         std::cerr << "Test " << testEnCours << " : " << erreur.what() << '\n';
+        // le code 1 indique que le test a raté
         return 1;
     }
 

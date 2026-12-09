@@ -2,10 +2,10 @@
 
 #include "Regles.h"
 
-// Cette classe applique les règles du jeu de la vie de Conway
+// les règles classiques du jeu de la vie
 class ReglesConway : public Regles {
 public:
-    // Redéfinition de la méthode de la classe Regles
+    // j'utilise les règles de conway pr décider du prochain état
     bool calculerEtat(
         bool vivante,
         int nbVoisinsVivants

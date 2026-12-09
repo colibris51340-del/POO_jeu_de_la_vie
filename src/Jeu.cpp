@@ -4,14 +4,13 @@
 #include <stdexcept>
 #include <iostream>
 
-// Constructeur de la classe Jeu
+// je démarre avc la grille initiale et zéro génération calculée
 Jeu::Jeu(
     Grille grilleInitiale,
     const Regles& regles,
     int maxGenerations
 )
-
-    // Initialisation des membres de la classe Jeu
+    // je transfère la grille pr éviter de copier les cellules
     : grille(std::move(grilleInitiale)),
     regles(regles),
     nbGenerations(0),
@@ -28,12 +27,14 @@ Jeu::Jeu(
 
 // Méthode pour avancer d'une génération
 void Jeu::avancer() {
+    // si le jeu est fini je ne calcule plus de génération
     if (estTermine()) return;
 
-	// Calcul de la génération suivante
+    // je calcule le prochain tour avc la grille actuelle
     Grille grilleSuivante =
         calculGeneration.calculerGenerationSuivante(grille, regles);
 
+    // je suppose que tt est pareil jusqu'à trouver une cellule différente
     bool stable = true;
 
 	// Vérification si la grille est stable (aucun changement)
@@ -48,32 +49,35 @@ void Jeu::avancer() {
             }
         }
 
+        // une seule différence suffit donc je quitte aussi la boucle des lignes
         if (!stable) break;
     }
 
-    // On met à jour l'état de stabilité avant de l'afficher.
+    // je garde le résultat de la comparaison pr l'afficher
     grilleStable = stable;
 
+    // je mets plus 1 pr afficher le tour qu'on vient de calculer
     std::cout << "Generation " << nbGenerations + 1
         << " : grille stable = "
         << (grilleStable ? "oui" : "non")
         << std::endl;
 
+    // la nouvelle grille devient celle du tour actuel
     grille = std::move(grilleSuivante);
     nbGenerations++;
 }
 
 
 
-// Vérification des conditions d'arrêt
+// je vérifie si le jeu doit s'arrêter
 bool Jeu::estTermine() const {
 
-    // Arrêt si la grille est stable
+    // j'arrête si aucune cellule n'a changé
     if (grilleStable) {
         return true;
     }
 
-    // Arrêt si le nombre maximal de générations est atteint
+    // j'arrête aussi quand le nb max est atteint
     if (nbGenerations >= maxGenerations) {
         return true;
     }
@@ -82,13 +86,13 @@ bool Jeu::estTermine() const {
 }
 
 
-// Retourne la grille actuelle
+// je renvoie la grille actuelle sans la copier
 const Grille& Jeu::getGrille() const {
     return grille;
 }
 
 
-// Retourne le nombre de générations calculées
+// je renvoie le nb de générations déjà calculées
 int Jeu::getNbGenerations() const {
     return nbGenerations;
 }

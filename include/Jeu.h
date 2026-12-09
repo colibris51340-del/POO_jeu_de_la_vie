@@ -6,16 +6,19 @@
 
 class Jeu {
 private:
+    // grille du tour actuel
     Grille grille;
     CalculGeneration calculGeneration;
 
-    // Référence vers les règles choisies pour la simulation
+    // je garde une référence vers la règle utilisée par le jeu
     const Regles& regles;
 
+    // compteur des tours déjà calculés
     int nbGenerations;
+    // nb max de tours autorisés
     int maxGenerations;
 
-    // Indique si la grille ne change plus
+    // vaut vrai quand la grille ne change plus
     bool grilleStable;
 
 public:
@@ -25,14 +28,15 @@ public:
         int maxGenerations
     );
 
-    // Fait avancer le jeu d'une génération
+    // je fais avancer le jeu d'un tour
     void avancer();
 
-    // Vérifie si la simulation doit s'arrêter
+    // je vérifie si la grille est stable ou si on a atteint la limite
     bool estTermine() const;
 
-    // Donne accès à la grille pour l'affichage ou l'enregistrement
+    // je donne accès à la grille pr l'afficher ou l'enregistrer
     const Grille& getGrille() const;
 
+    // je donne le nb de tours calculés
     int getNbGenerations() const;
 };
